@@ -1,0 +1,205 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Secure Connect API",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "SignupRequest": {
+        "type": "object",
+        "required": ["username", "email", "password"],
+        "properties": {
+          "username": { "type": "string", "example": "testuser" },
+          "email": { "type": "string", "format": "email", "example": "you@example.com" },
+          "password": { "type": "string", "format": "password", "example": "change-me" }
+        }
+      },
+      "LoginRequest": {
+        "type": "object",
+        "required": ["email", "password"],
+        "properties": {
+          "email": { "type": "string", "format": "email", "example": "you@example.com" },
+          "password": { "type": "string", "format": "password", "example": "change-me" }
+        }
+      },
+      "NoteRequest": {
+        "type": "object",
+        "required": ["title", "content"],
+        "properties": {
+          "title": { "type": "string", "example": "Test note" },
+          "content": { "type": "string", "example": "My first note" }
+        }
+      },
+      "NoteUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "title": { "type": "string", "example": "Updated note title" },
+          "content": { "type": "string", "example": "Updated note content" }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/auth/signup": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Register a user",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/SignupRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "User registered" },
+          "400": { "description": "Required fields are missing or invalid" },
+          "409": { "description": "Email already registered" }
+        }
+      }
+    },
+    "/api/auth/login": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Log in and receive a JWT",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/LoginRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Login successful; response includes a token" },
+          "400": { "description": "Email and password are required" },
+          "401": { "description": "Invalid email or password" }
+        }
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "tags": ["Authentication"],
+        "summary": "Log out",
+        "responses": {
+          "200": { "description": "Logged out" }
+        }
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "tags": ["Authentication"],
+        "summary": "Get the current user",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Current user" },
+          "403": { "description": "Authentication token is missing or invalid" }
+        }
+      }
+    },
+    "/api/notes": {
+      "get": {
+        "tags": ["Notes"],
+        "summary": "List the current user's notes",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "List of notes" },
+          "403": { "description": "Authentication token is missing or invalid" }
+        }
+      },
+      "post": {
+        "tags": ["Notes"],
+        "summary": "Create a note",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NoteRequest" }
+            }
+          }
+        },
+        "responses": {
+          "201": { "description": "Note created" },
+          "403": { "description": "Authentication token is missing or invalid" }
+        }
+      }
+    },
+    "/api/notes/{id}": {
+      "parameters": [
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": { "type": "string" },
+          "description": "MongoDB ID of the note"
+        }
+      ],
+      "get": {
+        "tags": ["Notes"],
+        "summary": "Get one of the current user's notes",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Note details" },
+          "400": { "description": "Invalid note ID" },
+          "403": { "description": "Authentication token is missing or invalid" },
+          "404": { "description": "Note not found" }
+        }
+      },
+      "put": {
+        "tags": ["Notes"],
+        "summary": "Update one of the current user's notes",
+        "security": [{ "bearerAuth": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/NoteUpdateRequest" }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Note updated" },
+          "400": { "description": "Invalid note ID" },
+          "403": { "description": "Authentication token is missing or invalid" },
+          "404": { "description": "Note not found" }
+        }
+      },
+      "delete": {
+        "tags": ["Notes"],
+        "summary": "Delete one of the current user's notes",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "Note deleted" },
+          "400": { "description": "Invalid note ID" },
+          "403": { "description": "Authentication token is missing or invalid" },
+          "404": { "description": "Note not found" }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "List all users (admin only)",
+        "security": [{ "bearerAuth": [] }],
+        "responses": {
+          "200": { "description": "List of users" },
+          "403": { "description": "Admin token required" }
+        }
+      }
+    }
+  }
+}
